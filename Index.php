@@ -10,7 +10,14 @@ if (!isset($_SESSION["buku"])) {
 }
  
 $pesan = "";
-if ($_SERVER["REQUEST_METHOD"] == "POST") {
+if (isset($_POST["ubah"])) {
+    foreach ($_SESSION["buku"] as $b) {
+        if ($b->getKode() == $_POST["ubah"]) {
+            $b->ubahStatus();
+            $pesan = "Status buku diperbarui.";
+        }
+    }
+} elseif (isset($_POST["kode"])) {
     $kode    = trim($_POST["kode"]);
     $judul   = trim($_POST["judul"]);
     $penulis = trim($_POST["penulis"]);
@@ -70,13 +77,21 @@ function kategori($kode)
         </form>
  
         <table class="table table-bordered bg-white">
-            <tr><th>Kode</th><th>Judul</th><th>Penulis</th><th>Kategori</th></tr>
+            <tr><th>Kode</th><th>Judul</th><th>Penulis</th><th>Kategori</th><th>Status</th><th>Aksi</th></tr>
             <?php foreach ($_SESSION["buku"] as $buku): ?>
             <tr>
                 <td><?= htmlspecialchars($buku->getKode()) ?></td>
                 <td><?= htmlspecialchars($buku->getJudul()) ?></td>
                 <td><?= htmlspecialchars($buku->getPenulis()) ?></td>
                 <td><?= kategori($buku->getKode()) ?></td>
+                <td><?= $buku->getStatus() ?></td>
+                <td>
+                    <form method="post">
+                        <button name="ubah" value="<?= htmlspecialchars($buku->getKode()) ?>" class="btn btn-sm btn-warning">
+                            <?= $buku->getStatus() == "Tersedia" ? "Pinjam" : "Kembalikan" ?>
+                        </button>
+                    </form>
+                </td>
             </tr>
             <?php endforeach; ?>
         </table>
